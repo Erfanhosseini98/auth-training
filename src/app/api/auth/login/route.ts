@@ -7,14 +7,15 @@ const REFRESH_SECRET = "refresh-secret";
 export async function POST(req: Request) {
 	const { email, password } = await req.json();
 
-	//Fake user validation
-	if (email !== "test@example.com" || password !== "password") {
+	// Fake validation for training
+	if (email !== "test@example.com" || password !== "password123") {
 		return NextResponse.json(
-			{ message: "Invalid credentials" },
+			{ error: "Invalid credentials" },
 			{ status: 401 }
 		);
 	}
 
+	// Generate tokens
 	const accessToken = jwt.sign({ email }, ACCESS_SECRET, {
 		expiresIn: "15m",
 	});
@@ -25,19 +26,20 @@ export async function POST(req: Request) {
 
 	const response = NextResponse.json({ success: true });
 
-	response.cookies.set("accessToken", accessToken, {
+	// Set cookies
+	response.cookies.set("access_token", accessToken, {
 		httpOnly: true,
 		secure: true,
 		sameSite: "strict",
 		path: "/",
 	});
 
-    response.cookies.set("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "strict",
-        path: "/",
-    });
+	response.cookies.set("refresh_token", refreshToken, {
+		httpOnly: true,
+		secure: true,
+		sameSite: "strict",
+		path: "/api/auth", // only used for refreshing
+	});
 
-    return response;
+	return response;
 }
