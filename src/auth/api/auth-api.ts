@@ -25,7 +25,8 @@ export async function login(email: string, password: string): Promise<User> {
   });
 
   await handleResponse(res);
-
+  //console if success
+  console.log("Login successful");
   // After login, get current user
   return getMe();
 }
